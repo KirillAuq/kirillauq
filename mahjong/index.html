@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d7000f"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Upper East Side Mahjong Club - Taiwan Scoring</title>
+<style>
+:root{--pink:#d7000f;--pinkl:#fde8e9;--teal:#000095;--tealb:#c9c9f0;--ink:#1c1c1c;--mut:#666}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fafafa}
+header{background:var(--pink);border-bottom:4px solid #000095;color:#fff;padding:14px 18px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:1.25rem}
+header small{opacity:.9}
+nav{display:flex;gap:6px;margin-top:10px}
+nav button{border:0;border-radius:20px;padding:7px 14px;background:#ffffff33;color:#fff;font-weight:600;cursor:pointer}
+nav button.on{background:#fff;color:var(--pink)}
+main{max-width:980px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.total{position:static!important}}
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px #0001;margin-bottom:14px}
+h2{font-size:1rem;margin:0 0 10px;padding:4px 10px;background:var(--pink);color:#fff;border-radius:6px;display:inline-block}
+h3{margin:14px 0 6px;font-size:.95rem}
+.pat{display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.pat:hover{background:var(--pinkl)}
+.pat.sel{background:#e8e8f7;border-color:var(--teal)}
+.pat.dis{opacity:.4}
+.pat input{margin-top:3px;width:18px;height:18px;accent-color:var(--teal)}
+.pat .nm{font-weight:600}
+.pat .ds{font-size:.82rem;color:var(--mut)}
+.pts{margin-left:auto;font-weight:700;color:var(--teal);white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}
+label.opt{display:flex;gap:6px;align-items:center;background:#f2f2f2;padding:6px 10px;border-radius:8px;cursor:pointer}
+input[type=number]{width:64px;padding:5px;font-size:1rem}
+select{padding:5px;font-size:1rem}
+.total{position:sticky;top:110px}
+.big{font-size:2.6rem;font-weight:800;color:var(--pink)}
+.ok{color:var(--teal);font-weight:700}.bad{color:#c0392b;font-weight:700}
+.bd{font-size:.88rem;border-top:1px solid #eee;margin-top:8px;padding-top:8px}
+.bd div{display:flex;justify-content:space-between;padding:2px 0}
+.pay{background:var(--pinkl);border-radius:8px;padding:10px;margin-top:10px;font-size:.9rem}
+button.reset{width:100%;margin-top:10px;padding:9px;border:0;border-radius:8px;background:#333;color:#fff;font-weight:600;cursor:pointer}
+.note{font-size:.8rem;color:var(--mut)}
+.rules p,.rules li{line-height:1.5;font-size:.93rem}
+.rules h3{color:var(--pink)}
+.tag{display:inline-block;font-size:.7rem;background:#ffd84d;border-radius:4px;padding:1px 5px;margin-left:4px;color:#000}
+.hide{display:none}
+#search{width:100%;padding:9px;font-size:1rem;border:1px solid #ddd;border-radius:8px;margin-bottom:10px}
+
+/* mobile */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+input,select{font-size:16px!important}
+nav{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav button{flex:none;min-height:40px}
+.pat{min-height:48px}
+.pat input[type=checkbox]{width:22px;height:22px}
+label.opt{min-height:44px}
+@media(max-width:600px){
+ header{padding:10px 12px calc(8px) ;padding-top:max(10px,env(safe-area-inset-top))}
+ header h1{font-size:1.05rem}header small{font-size:.75rem}
+ nav{margin-top:8px}nav button{padding:8px 12px;font-size:.9rem}
+ main{padding:10px 10px 140px}
+ .card{padding:12px;border-radius:10px}
+ .t{width:34px;height:47px;border-radius:5px;box-shadow:0 2px 0 #000095}
+ .t svg{width:28px;height:40px}.t .k{font-size:17px}.t .s{font-size:13px}
+ .tw{gap:4px}.sets .tw{gap:2px}
+ #eWin .t{width:24px;height:34px}#eWin .t svg{width:20px;height:28px}#eWin .t .k{font-size:12px}#eWin .t .s{font-size:9px}
+ .lbl{gap:4px;padding:10px 0}
+ .row{gap:8px}.row>span{width:100%}
+ select{width:100%}
+ .total{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;margin:0;border-radius:14px 14px 0 0;box-shadow:0 -4px 16px #0003;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:10;max-height:45vh;overflow:auto}
+ .total .big{font-size:2rem;display:inline-block;margin-right:8px}
+ .total .bd{display:none}.total.open .bd{display:block}
+ .total .pay{margin-top:6px;padding:8px;font-size:.85rem}
+ .total .reset{padding:8px;margin-top:6px}
+ #bdT{display:inline-block}
+ #dots,#bam,#chr{flex-wrap:nowrap;gap:3px}
+ #dots .t,#bam .t,#chr .t{width:calc((100vw - 62px)/9);height:calc((100vw - 62px)/9*1.38)}
+ #dots svg,#bam svg{width:85%;height:85%}
+ .pat input[type=checkbox]{width:22px!important;height:22px!important;flex:none}
+}
+#bdT{display:none;border:0;background:#eee;border-radius:14px;padding:6px 10px;font-size:.8rem;margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+<div style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 36 24" width="42" height="28" style="flex:none;border-radius:3px;box-shadow:0 1px 3px #0004"><rect width="36" height="24" fill="#d7000f"/><rect width="18" height="12" fill="#000095"/><g transform="translate(9,6) scale(.55)"><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(0)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(30)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(60)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(90)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(120)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(150)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(180)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(210)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(240)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(270)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(300)" fill="#fff"/><polygon points="0,-9 2.3,-3 -2.3,-3" transform="rotate(330)" fill="#fff"/><circle r="4.2" fill="#000095"/><circle r="3.5" fill="#fff"/></g></svg><div><h1>Upper East Side Mahjong Club</h1><div style="font-weight:600;font-size:.9rem">台灣麻雀 · Taiwan Scoring</div></div></div>
+<small>16-tile · 5-point minimum</small>
+<nav><button data-t="tiles" class="on">Tiles</button><button data-t="score">Score a hand</button><button data-t="pats">Patterns</button><button data-t="rules">Rules</button></nav>
+</header>
+<main>
+
+<section id="tiles">
+<style>
+.tw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.t{width:44px;height:60px;background:linear-gradient(#fffdf6,#f1ead8);border:1px solid #cfc5ae;border-radius:6px;box-shadow:0 3px 0 #000095,0 4px 4px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-family:"Noto Serif TC","PingFang TC",serif;line-height:1}
+.t svg{width:36px;height:50px}
+.t .k{font-size:22px;font-weight:700}
+.t .s{font-size:17px;color:#b3261e;font-weight:700}
+.t .n{position:absolute;top:2px;right:4px;font:600 10px system-ui;color:#333}
+.cap{display:flex;flex-direction:column;align-items:center;font-size:.75rem;color:var(--mut);gap:4px}
+.lbl{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;border-top:1px solid #eee;padding:10px 0}
+@media(max-width:600px){.lbl{grid-template-columns:1fr}}
+.lbl b{font-size:1rem}.lbl span{display:block;font-size:.8rem;color:var(--mut)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.sets .tw{gap:3px}
+</style>
+<div class="card">
+<h2>The 144 tiles at a glance</h2>
+<p class="note">Suits ×4 copies each (108) · Winds ×4 (16) · Dragons ×4 (12) · Flowers &amp; Seasons ×1 (8)</p>
+<div class="lbl"><div><b>Dots</b><span>筒 · circles</span></div><div class="tw" id="dots"></div></div>
+<div class="lbl"><div><b>Bamboo</b><span>條 · sticks (1 is a bird)</span></div><div class="tw" id="bam"></div></div>
+<div class="lbl"><div><b>Characters</b><span>萬 · Chinese numerals</span></div><div class="tw" id="chr"></div></div>
+<div class="legend"><span><i style="background:#d7000f"></i>Terminals: 1 and 9</span><span><i style="background:#000095"></i>Simples: 2–8</span></div>
+</div>
+<div class="card">
+<h2>Honors</h2><p class="note">Can form Pungs and Kongs, never Chows.</p>
+<div class="lbl"><div><b>Winds</b><span>Seat and Round Winds score Value Honor</span></div><div class="tw" id="winds"></div></div>
+<div class="lbl"><div><b>Dragons</b><span>Any Dragon Pung = Value Honor</span></div><div class="tw" id="drg"></div></div>
+</div>
+<div class="card">
+<h2>Flowers &amp; Seasons</h2>
+<p class="note">Bonus tiles: never part of a set. Declare immediately, meld face up, draw a replacement from the Dead Wall. 1 point each. Number = its Wind (1 East, 2 South, 3 West, 4 North).</p>
+<div class="lbl"><div><b>Flowers</b><span>Plum, Orchid, Chrysanthemum, Bamboo</span></div><div class="tw" id="fl"></div></div>
+<div class="lbl"><div><b>Seasons</b><span>Spring, Summer, Autumn, Winter</span></div><div class="tw" id="se"></div></div>
+</div>
+<div class="card sets">
+<h2>Sets: what to look for in your hand</h2>
+<p class="note">A winning hand is 5 sets + 1 pair. Every set is one of these.</p>
+<div class="lbl"><div><b>Chow 吃</b><span>"Chee"</span></div><div><div class="tw" id="eChow"></div>
+<p class="ds">Three <b>consecutive</b> numbers in the <b>same suit</b> (e.g. 3-4-5 Dots). Honors and Flowers can't make a Chow, and numbers don't wrap (8-9-1 doesn't count). You can only claim a discard for a Chow from the player on your <b>left</b>, and only the tile they just threw.</p></div></div>
+<div class="lbl"><div><b>Pung 碰</b><span>"Pong"</span></div><div><div class="tw" id="ePung"></div>
+<p class="ds">Three <b>identical</b> tiles. Works with suits, Winds or Dragons. Call "Pung" to claim a discard from <b>anyone</b>, and it beats a Chow claim. A Pung of Dragons or of your Seat/Round Wind is worth 1 point (Value Honor).</p></div></div>
+<div class="lbl"><div><b>Kong 槓</b><span>"Gong"</span></div><div><div class="tw" id="eKong"></div>
+<p class="ds">Four <b>identical</b> tiles. It counts as one set, so after declaring it you <b>draw a replacement</b> from the Dead Wall. There are three ways to get one:</p>
+<ul class="ds" style="margin:4px 0;padding-left:18px">
+<li><b>Melded Kong</b> (1 pt): you hold three and claim the fourth from someone's discard. Lay it face up.</li>
+<li><b>Concealed Kong</b> (2 pts): you draw all four yourself. Declare it on your turn and lay it <b>face down</b>.</li>
+<li><b>Upgraded Kong</b>: you already melded a Pung and draw the fourth tile on your own turn. Careful: another player can win off that tile (Robbing the Kong).</li></ul></div></div>
+<div class="lbl"><div><b>Pair</b><span>"Eyes"</span></div><div><div class="tw" id="ePair"></div>
+<p class="ds">Two identical tiles. You need exactly one pair to finish. You can only claim a discard for the pair when it completes Mahjong.</p></div></div>
+<div class="lbl"><div><b>Melded vs concealed</b></div><div><p class="ds">Sets you build from claimed discards are <b>melded</b>: placed face up, with the claimed tile turned sideways to show who discarded it. Sets you complete only from wall draws stay hidden in your hand as <b>concealed</b>, and concealed sets score extra (Concealed Hand, Concealed Pungs).</p></div></div>
+<div class="lbl"><div><b>Winning hand</b><span>5 sets + 1 pair, at least 5 points</span></div><div><div class="tw" id="eWin"></div>
+<p class="ds">Example: three Chows (1-2-3, 4-5-6, 7-8-9 Characters: that's also a Pure Straight), a Pung of 5 Dots, a Pung of Green Dragons and a pair of 6 Bamboo. The exception is Seven Pairs and a Pung.</p></div></div>
+</div>
+</section>
+
+<section id="score" class="hide">
+<div class="grid">
+<div>
+ <div class="card">
+  <h2>How did you win?</h2>
+  <div class="row">
+   <label class="opt"><input type="radio" name="win" value="self" checked> Self-drawn from wall</label>
+   <label class="opt"><input type="radio" name="win" value="disc"> Claimed a discard</label>
+  </div>
+  <div class="row">
+   <span>Flowers/Seasons declared:</span><input type="number" id="flowers" min="0" max="8" value="0">
+   <span>Value Honor sets:</span><input type="number" id="honors" min="0" max="4" value="0">
+  </div>
+  <div class="row">
+   <span>East's winning streak before this hand:</span>
+   <select id="streak"><option value="0">None / not East</option><option value="1">East won 1 in a row</option><option value="2">East won 2 in a row</option><option value="3">East won 3+ in a row</option></select>
+  </div>
+  <div class="row"><label class="opt"><input type="checkbox" id="eastWins"> Winner is East</label>
+   <label class="opt"><input type="checkbox" id="eastPays"> East discarded the winning tile</label></div>
+  <p class="note">Flower count and Value Honor count are scored automatically (1 point each). "No Flower Tiles" is applied when Flowers = 0 unless a 3-point "No Flower or Honor Tiles" is picked.</p>
+ </div>
+ <input id="search" placeholder="Filter patterns (e.g. pung, flush, winds)…">
+ <div id="list"></div>
+</div>
+<div>
+ <div class="card total">
+  <div>Hand value</div>
+  <div class="big" id="tot">0</div>
+  <button id="bdT" type="button">Breakdown ▾</button><div id="min"></div>
+  <div class="bd" id="bd"></div>
+  <div class="pay" id="pay"></div>
+  <button class="reset" id="reset">Clear hand</button>
+ </div>
+</div>
+</div>
+</section>
+
+<section id="pats" class="hide"><div id="ref"></div></section>
+
+<section id="rules" class="hide rules">
+<div class="card"><h2>Tiles</h2>
+<p>144 tiles: three suits (Dots, Bamboo, Characters, 1–9, four of each), Honors (four Winds: East, South, West, North; three Dragons: Red, White, Green), and 8 Flowers &amp; Seasons. 1s and 9s are <b>terminals</b>, 2–8 are <b>simples</b>. Flowers can't form sets. Each Flower/Season belongs to a Wind: 1 = East, 2 = South, 3 = West, 4 = North.</p></div>
+<div class="card"><h2>Setup and deal</h2>
+<p><b>Seating:</b> casual games can sit anywhere. For competitive play, shuffle one of each Wind face down; each player draws one and sits according to it. After the first round, when East loses, Seat Winds pass counterclockwise (South becomes East, East becomes North, etc.).</p>
+<p><b>Wall:</b> each player builds a wall 18 tiles long, two high, and the four are pushed into a square.</p>
+<p><b>Breaking the wall:</b> East rolls two dice and counts counterclockwise from their own wall to pick the break wall. That player rolls again and counts tiles from right to left to the breakpoint. The 8 stacks to the right of the breakpoint become the Dead Wall.</p>
+<p><b>Dealing:</b> 4 tiles at a time to each player (counterclockwise from the Live Wall) until everyone has 16; East draws one extra for 17. Players then declare Bonus Tiles before East's first turn, in turn order.</p></div>
+<div class="card"><h2>The Dead Wall</h2>
+<p>16 tiles set aside at the tail of the wall. When a player declares a Kong or a Bonus (Flower) tile, they draw a replacement from the Dead Wall's tail end. The Dead Wall always stays at 16: each drawn tile is replaced by moving the last tile of the Live Wall to the front of the Dead Wall.</p></div>
+<div class="card"><h2>Playing the game</h2>
+<p><b>Your turn:</b> draw from the Live Wall to 17 tiles (East doesn't draw on the first turn). If you have Mahjong, declare it. Otherwise discard back to 16 by setting a tile clearly in front of you, ending your turn. Another player may claim the discard before the next turn starts.</p>
+<p><b>Claiming discards:</b> only the most recent discard, and only if it completes a set or Mahjong. <b>Chows only from the player to your left</b>; Pungs, Kongs and Mahjong from anyone. Reveal the tiles, place the claimed tile sideways (left/center/right shows who discarded it), then play continues to the right of the claimer.</p>
+<p><b>Disputes:</b> Mahjong beats Pung/Kong, which beats Chow.</p>
+<p><b>Sets:</b> Chow = three in a row (from left player only). Pung = three of a kind. Kong = four of a kind. A melded Pung can be upgraded to a Kong only by drawing the fourth tile on your own turn. Four of a kind held in hand can be declared as a concealed Kong (laid face down). Sets completed from wall draws stay hidden.</p>
+<p><b>Ending:</b> the winner declares Mahjong; only the winning hand is scored. If the Live Wall runs out with no Mahjong, the round is a draw.</p>
+<p><b>Round Wind:</b> the Prevalent Wind rotates counterclockwise whenever the original East player becomes East again. Play 4 wind rotations (16 rounds if East never wins).</p></div>
+<div class="card"><h2>Winning</h2>
+<p><b>Mahjong = 5 sets + 1 pair, with a 5-point minimum.</b> Exceptions: a hand with Kongs can have more than 17 tiles, and <b>Seven Pairs and a Pung</b> doesn't follow the 5-sets-and-a-pair shape.</p></div>
+<div class="card"><h2>Flowers &amp; Seasons</h2>
+<p>On your turn, immediately declare any Flower/Season in hand and meld it face up, drawing a replacement from the Dead Wall.</p></div>
+<div class="card"><h2>Scoring &amp; payment</h2>
+<p>Add up the points of every pattern in the winning hand.</p>
+<ul><li><b>Self-drawn win:</b> all three other players pay the winner the hand's value.</li>
+<li><b>Win off a discard:</b> only the discarder pays; others pay nothing.</li></ul></div>
+<div class="card"><h2>Dealer bonus</h2>
+<p>When East wins successive hands they earn a bonus: 2 points on the first bonus hand, 4 on the second, 6 on the third. On a self-draw all players pay it; otherwise only the discarder pays. A drawn hand doesn't count as a win and doesn't reset the bonus to 2.</p>
+<p>If East loses a bonus hand by discarding into another player's Mahjong, East pays that player the bonus (2, 4 or 6). With multiple winners, East pays each one the full bonus.</p></div>
+<div class="card"><h2>Riichi</h2>
+<ol><li>Say "riichi".</li><li>Discard, turning the tile sideways 90°.</li></ol>
+<p>Only allowed in the initial deal, before your first draw, if you're one tile from Mahjong and haven't claimed any discards. After declaring, you can't change your hand except to upgrade concealed Pungs to concealed Kongs. No wager. Worth 10 points.</p></div>
+<div class="card"><h2>Taiwanese Furiten</h2>
+<p>If a player with a Ready-to-Win hand passes on a discard that would complete Mahjong, they're in Furiten and can't claim Mahjong for the rest of that go-around. They must discard a tile before they can claim Mahjong again. Mahjong calls are blocked for both discard claims and wall draws until a tile is discarded. You can still claim tiles for non-Mahjong calls while in Furiten.</p></div>
+</section>
+</main>
+
+<script>
+// id, name, points, description, group (mutually exclusive), category, flags
+const P=[
+// 1-point
+{id:'nohon',n:'No Honors',p:1,d:'No Dragons and/or Winds in the hand.',g:'honor',c:1},
+{id:'self',n:'Self-Drawn',p:1,d:'Winning tile drawn from the wall. (Set automatically from "How did you win".)',c:1,auto:1},
+{id:'mkong',n:'Melded Kong',p:1,d:'Per melded Kong in the hand.',c:1,multi:1},
+{id:'rob',n:'Robbing the Kong',p:1,d:'Declaring Mahjong off a tile another player is adding to a melded Pung to make a Kong.',c:1},
+{id:'last',n:'Last Tile Draw',p:1,d:'Winning on the final tile drawn from the wall.',c:1},
+{id:'conc',n:'Concealed Hand',p:1,d:'Every set concealed; the pair is completed by claiming a discard.',g:'conc',c:1},
+// 2
+{id:'ckong',n:'Concealed Kong',p:2,d:'Per concealed Kong.',c:2,multi:1},
+{id:'single',n:'Single Wait',p:2,d:'Final tile completes the pair.',g:'wait',c:2},
+{id:'closed',n:'Closed Wait',p:2,d:'Final tile is the middle of a Chow (e.g. a 5 into 4-_-6).',g:'wait',c:2},
+{id:'p2',n:'Two Concealed Pungs',p:2,d:'Two concealed Pungs and/or Kongs.',g:'cp',c:2},
+// 3
+{id:'noflhon',n:'No Flower or Honor Tiles',p:3,d:'No Flowers and no Honor tiles in hand. Replaces "No Flower Tiles" and "No Honors".',g:'honor',c:3},
+{id:'fconc',n:'Fully Concealed Hand',p:3,d:'Every set concealed, the pair completed by self-draw.',g:'conc',c:3},
+{id:'allchowfh',n:'All Chows with Flowers or Honors',p:3,d:'Only Chows (with Flowers or an Honor pair).',g:'chow',c:3},
+// 5
+{id:'p3',n:'Three Concealed Pungs',p:5,d:'Three concealed Pungs and/or Kongs.',g:'cp',c:5},
+{id:'w510',n:'Win Within 5 to 10 Discards',p:5,d:'Winning when there are more than five but fewer than ten discards on the table.',g:'early',c:5},
+{id:'straight',n:'Pure Straight',p:5,d:'Three consecutive Chows from 1 to 9 in a single suit.',c:5},
+{id:'l3w',n:'Little Three Winds',p:5,d:'Two Pungs/Kongs of Winds and a pair of Winds.',g:'winds',c:5},
+// 10
+{id:'half',n:'Half Flush',p:10,d:'Only one suit plus Honor tiles.',g:'flush',c:10},
+{id:'allpung',n:'All Pungs',p:10,d:'Only Pungs and/or Kongs.',g:'chow',c:10},
+{id:'allchow',n:'All Chows',p:10,d:'Only Chows and a pair of non-Honor tiles. No Flowers.',g:'chow',c:10},
+{id:'meld',n:'Melded Hand',p:10,d:'Every set and the pair completed with other players\' discards.',g:'conc',c:10},
+{id:'w5',n:'Win Within 5 Discards',p:10,d:'Winning when there are fewer than five discards on the table.',g:'early',c:10},
+{id:'l3d',n:'Little Three Dragons',p:10,d:'Two Pungs/Kongs of Dragons and a pair of Dragons.',g:'drag',c:10},
+{id:'riichi',n:'Riichi',p:10,d:'Declared Ready-to-Win before first draw; concealed hand.',c:10},
+{id:'b3w',n:'Big Three Winds',p:10,d:'Pungs/Kongs of three Winds.',g:'winds',c:10},
+{id:'p4',n:'Four Concealed Pungs',p:10,d:'Four concealed Pungs and/or Kongs.',g:'cp',c:10},
+// 20
+{id:'robfl',n:'Robbing the Flower',p:20,d:'Holding seven Flowers, steal the eighth Flower another player tries to meld. Instantly wins; no other patterns are scored.',g:'instant',c:20,inst:1},
+// 30
+{id:'allfl',n:'All Flowers',p:30,d:'All eight Flower tiles. Instantly wins; no other patterns are scored.',g:'instant',c:30,inst:1},
+{id:'l4w',n:'Little Four Winds',p:30,d:'Three Pungs/Kongs of Winds and a pair of Winds.',g:'winds',c:30},
+{id:'b3d',n:'Big Three Dragons',p:30,d:'Pungs/Kongs of each of the three Dragons.',g:'drag',c:30},
+{id:'7p',n:'Seven Pairs and a Pung',p:30,d:'Seven pairs plus one Pung (special shape).',g:'chow',c:30},
+// 40
+{id:'b4w',n:'Big Four Winds',p:40,d:'Pungs/Kongs of all four Winds.',g:'winds',c:40},
+{id:'full',n:'Full Flush',p:40,d:'Only one suit.',g:'flush',c:40},
+{id:'heaven',n:'Blessings of Heaven',p:40,d:'East wins with their initial 17-tile hand.',c:40},
+{id:'earth',n:'Blessings of Earth',p:40,d:'Non-East player wins off East\'s first discard.',c:40},
+{id:'p5',n:'Five Concealed Pungs',p:40,d:'Five concealed Pungs and/or Kongs.',g:'cp',c:40},
+];
+const st={};
+const $=s=>document.querySelector(s);
+function render(){
+ const f=$('#search').value.toLowerCase(); let h='';
+ [...new Set(P.map(x=>x.c))].forEach(c=>{
+  const items=P.filter(x=>x.c==c&&!x.auto&&(x.n+x.d).toLowerCase().includes(f));
+  if(!items.length)return;
+  h+=`<div class="card"><h2>${c}-Point Patterns</h2>`;
+  items.forEach(x=>{
+   const v=st[x.id]||0, blocked=x.g&&P.some(o=>o.g===x.g&&o.id!==x.id&&st[o.id]);
+   h+=`<div class="pat ${v?'sel':''} ${blocked&&!v?'dis':''}" data-id="${x.id}">
+   ${x.multi?`<input type="number" min="0" max="5" value="${v}" data-m="${x.id}" onclick="event.stopPropagation()">`:`<input type="checkbox" ${v?'checked':''}>`}
+   <div><div class="nm">${x.n}${x.inst?'<span class="tag">instant win</span>':''}</div><div class="ds">${x.d}</div></div><div class="pts">${x.p}${x.multi?' ea':''}</div></div>`;
+  });
+  h+='</div>';
+ });
+ $('#list').innerHTML=h;
+ calc();
+}
+$('#list').addEventListener('click',e=>{
+ const el=e.target.closest('.pat'); if(!el)return; const x=P.find(p=>p.id===el.dataset.id); if(x.multi)return;
+ if(st[x.id]) delete st[x.id]; else { if(x.g) P.forEach(o=>{if(o.g===x.g)delete st[o.id]}); st[x.id]=1; }
+ render();
+});
+$('#list').addEventListener('input',e=>{const id=e.target.dataset.m;if(id){st[id]=+e.target.value||0;calc();}});
+function calc(){
+ const self=document.querySelector('[name=win]:checked').value==='self';
+ const fl=+$('#flowers').value||0, hon=+$('#honors').value||0, streak=+$('#streak').value;
+ let rows=[], inst=P.find(x=>x.inst&&st[x.id]);
+ if(inst) rows=[[inst.n,inst.p]];
+ else{
+  if(fl) rows.push([`Flower Tiles ×${fl}`,fl]);
+  else if(!st.noflhon) rows.push(['No Flower Tiles',1]);
+  if(hon) rows.push([`Value Honor ×${hon}`,hon]);
+  if(self) rows.push(['Self-Drawn',1]);
+  P.forEach(x=>{ if(st[x.id]&&!x.auto) rows.push([x.n+(x.multi&&st[x.id]>1?' ×'+st[x.id]:''), x.p*st[x.id]]); });
+ }
+ const base=rows.reduce((a,r)=>a+r[1],0);
+ const bonus=streak?Math.min(streak,3)*2:0;
+ const east=$('#eastWins').checked;
+ let tot=base+(east?bonus:0);
+ $('#tot').textContent=tot;
+ $('#min').innerHTML=inst?'<span class="ok">Instant win</span>':base>=5?'<span class="ok">✓ Meets 5-point minimum</span>':'<span class="bad">✗ Below 5-point minimum: not a legal Mahjong</span>';
+ $('#bd').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')+(east&&bonus?`<div><span>Dealer bonus (${streak} in a row)</span><b>${bonus}</b></div>`:'');
+ let pay=self?`<b>Self-drawn:</b> each of the 3 other players pays <b>${tot}</b> (total ${tot*3}).`:`<b>Discard win:</b> only the discarder pays <b>${tot}</b>. Others pay nothing.`;
+ if(!east&&bonus&&$('#eastPays').checked&&!self) pay+=`<br>East was on a streak and discarded into this win, so East also pays the dealer bonus of <b>${bonus}</b>.`;
+ $('#pay').innerHTML=pay;
+}
+['#flowers','#honors','#streak','#eastWins','#eastPays'].forEach(s=>$(s).addEventListener('input',calc));
+document.querySelectorAll('[name=win]').forEach(r=>r.addEventListener('change',calc));
+$('#search').addEventListener('input',render);
+$('#reset').onclick=()=>{for(const k in st)delete st[k];$('#flowers').value=0;$('#honors').value=0;$('#streak').value=0;$('#eastWins').checked=false;$('#eastPays').checked=false;render();};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ ['tiles','score','pats','rules'].forEach(t=>$('#'+t).classList.toggle('hide',t!==b.dataset.t));
+});
+// ---- tile drawings ----
+const DL={1:[[18,25]],2:[[18,13],[18,37]],3:[[9,10],[18,25],[27,40]],4:[[10,13],[26,13],[10,37],[26,37]],5:[[10,11],[26,11],[18,25],[10,39],[26,39]],6:[[11,9],[25,9],[11,25],[25,25],[11,41],[25,41]],7:[[8,7],[18,12],[28,17],[11,30],[25,30],[11,42],[25,42]],8:[[11,7],[25,7],[11,19],[25,19],[11,31],[25,31],[11,43],[25,43]],9:[[8,9],[18,9],[28,9],[8,25],[18,25],[28,25],[8,41],[18,41],[28,41]]};
+const dc=(n,i)=>n==1?'#b3261e':[ '#1d5fa8','#13804f','#b3261e'][i%3];
+function dot(n){const r=n==1?12:n<5?6:n<7?5.5:4.6;return `<svg viewBox="0 0 36 50">${DL[n].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${dc(n,i)}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r/2.4}" fill="${dc(n,i)}"/>`).join('')}</svg>`}
+const BL={2:[[18,8],[18,28]],3:[[18,6],[10,28],[26,28]],4:[[11,6],[25,6],[11,28],[25,28]],5:[[9,6],[27,6],[18,17],[9,28],[27,28]],6:[[8,6],[18,6],[28,6],[8,28],[18,28],[28,28]],7:[[18,2],[8,18],[18,18],[28,18],[8,34],[18,34],[28,34]],8:[[6,6],[14,6],[22,6],[30,6],[6,28],[14,28],[22,28],[30,28]],9:[[8,2],[18,2],[28,2],[8,18],[18,18],[28,18],[8,34],[18,34],[28,34]]};
+function bam(n){if(n==1)return `<svg viewBox="0 0 36 50"><ellipse cx="17" cy="28" rx="10" ry="12" fill="#13804f"/><circle cx="23" cy="15" r="6" fill="#b3261e"/><path d="M28 14 l6 2 -6 2z" fill="#e0a400"/><path d="M8 32 l-6 10 8-4z" fill="#1d5fa8"/><circle cx="24" cy="14" r="1.3" fill="#fff"/></svg>`;
+ const h=n>=7?14:20;return `<svg viewBox="0 0 36 50">${BL[n].map(([x,y],i)=>`<rect x="${x-2.6}" y="${y}" width="5.2" height="${h}" rx="2.4" fill="${(n==7&&i==0)||(n==9&&i%3==1)?'#b3261e':'#13804f'}"/><rect x="${x-3.2}" y="${y+h/2-1}" width="6.4" height="2" fill="#0c5232"/>`).join('')}</svg>`}
+const CN=['','一','二','三','四','五','六','七','八','九'];
+const chr=n=>`<span class="k">${CN[n]}</span><span class="s">萬</span>`;
+const T=(inner,cap)=>cap?`<div class="cap"><div class="t">${inner}</div>${cap}</div>`:`<div class="t">${inner}</div>`;
+const nums=f=>[1,2,3,4,5,6,7,8,9].map(n=>T(f(n),`<span style="color:${n==1||n==9?'#d7000f':'#000095'};font-weight:700">${n}</span>`)).join('');
+$('#dots').innerHTML=nums(dot);$('#bam').innerHTML=nums(bam);$('#chr').innerHTML=nums(chr);
+const wind=(c,e)=>T(`<span class="k" style="font-size:26px;color:#1b2a5c">${c}</span>`,e);
+$('#winds').innerHTML=[['東','East'],['南','South'],['西','West'],['北','North']].map(([c,e])=>wind(c,e)).join('');
+const RED=`<span class="k" style="font-size:28px;color:#b3261e">中</span>`,GRN=`<span class="k" style="font-size:26px;color:#13804f">發</span>`,WHT=`<svg viewBox="0 0 36 50"><rect x="6" y="8" width="24" height="34" rx="3" fill="none" stroke="#1d5fa8" stroke-width="3"/></svg>`;
+$('#drg').innerHTML=T(RED,'Red')+T(WHT,'White')+T(GRN,'Green');
+const fc=['#b3261e','#7b3fa0','#e0a400','#13804f'];
+$('#fl').innerHTML=[['梅','Plum'],['蘭','Orchid'],['菊','Chrys.'],['竹','Bamboo']].map(([c,e],i)=>T(`<span class="n">${i+1}</span><span class="k" style="color:${fc[i]}">${c}</span>`,e)).join('');
+$('#se').innerHTML=[['春','Spring'],['夏','Summer'],['秋','Autumn'],['冬','Winter']].map(([c,e],i)=>T(`<span class="n">${i+1}</span><span class="k" style="color:${fc[(i+1)%4]}">${c}</span>`,e)).join('');
+$('#eChow').innerHTML=[3,4,5].map(n=>T(dot(n))).join('');
+$('#ePung').innerHTML=[0,0,0].map(()=>T(chr(7))).join('');
+$('#eKong').innerHTML=[0,0,0,0].map(()=>T(RED)).join('');
+$('#ePair').innerHTML=T(bam(2))+T(bam(2));
+const gap='<span style="width:8px"></span>';
+$('#eWin').innerHTML=[[1,2,3].map(n=>T(chr(n))).join(''),[4,5,6].map(n=>T(chr(n))).join(''),[7,8,9].map(n=>T(chr(n))).join(''),[0,0,0].map(()=>T(dot(5))).join(''),[0,0,0].map(()=>T(GRN)).join(''),T(bam(6))+T(bam(6))].join(gap);
+document.getElementById('bdT').onclick=()=>document.querySelector('.total').classList.toggle('open');
+// reference
+const extra=[{n:'Flower Tiles',p:1,d:'One point for each declared Flower/Season.',c:1},{n:'No Flower Tiles',p:1,d:'No Flower tiles in hand.',c:1},{n:'Value Honor',p:1,d:'A Pung/Kong of a Dragon, or of the Round Wind or your Seat Wind. Per set.',c:1}];
+let r='';[...new Set(P.map(x=>x.c))].forEach(c=>{r+=`<div class="card"><h2>${c}-Point Patterns</h2>`;[...extra,...P].filter(x=>x.c==c).forEach(x=>r+=`<div class="pat"><div><div class="nm">${x.n}${x.inst?'<span class="tag">instant win</span>':''}</div><div class="ds">${x.d}</div></div><div class="pts">${x.p}</div></div>`);r+='</div>';});
+$('#ref').innerHTML=r;
+render();
+</script>
+</body>
+</html>
