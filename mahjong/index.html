@@ -365,14 +365,20 @@ document.getElementById('bdT').onclick=()=>document.querySelector('.total').clas
 // ---- photo scoring ----
 const API='https://ues-mahjong-api.vercel.app/api/score';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function shrink(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85));};img.onerror=no;img.src=URL.createObjectURL(file);});}
+function shrink(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{
+ const W=img.width,H=img.height,cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ const full=cv(W,H),fx=full.getContext('2d');fx.drawImage(img,0,0);
+ const rot=cv(W,H),rx=rot.getContext('2d');rx.translate(W,H);rx.rotate(Math.PI);rx.drawImage(img,0,0);
+ const fit=(src,sx,sy,sw,sh,m)=>{const k=Math.min(1,m/Math.max(sw,sh)),c=cv(Math.round(sw*k),Math.round(sh*k));c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)};
+ const o=.12,crops=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>{const x0=Math.max(0,(x*.5-o*x)*W),y0=Math.max(0,(y*.5-o*y)*H),x1=Math.min(W,(x*.5+.5+o*(1-x))*W),y1=Math.min(H,(y*.5+.5+o*(1-y))*H);return fit(rot,x0,y0,x1-x0,y1-y0,1200)});
+ ok([fit(full,0,0,W,H,1568),fit(rot,0,0,W,H,1568),crops]);};img.onerror=no;img.src=URL.createObjectURL(file);});}
 $('#photo').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;const out=$('#photoOut');
- out.innerHTML='<p>Reading tiles… (about 10–20 seconds)</p>';
+ out.innerHTML='<p>Reading tiles… (about 20–40 seconds)</p>';
  try{
-  const url=await shrink(f);
-  out.innerHTML=`<img src="${url}" alt="Your hand"><p>Reading tiles… (about 10–20 seconds)</p>`;
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:url.split(',')[1],mediaType:'image/jpeg'})});
+  const [url,url2,crops]=await shrink(f);
+  out.innerHTML=`<img src="${url}" alt="Your hand"><p>Reading tiles… (about 20–40 seconds)</p>`;
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:url.split(',')[1],image2:url2.split(',')[1],crops:crops.map(c=>c.split(',')[1]),mediaType:'image/jpeg'})});
   const d=await r.json();if(!r.ok)throw new Error(d.error||'Failed');
   for(const k in st)delete st[k];
   for(const [id,v] of Object.entries(d.patterns||{})){const x=P.find(p=>p.id===id);if(!x)continue;if(x.g)P.forEach(o=>{if(o.g===x.g)delete st[o.id]});st[id]=x.multi?(+v||1):1;}
